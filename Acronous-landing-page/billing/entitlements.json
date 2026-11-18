@@ -24,11 +24,11 @@
     "nav_ai_ultra": { "price_inr": 1499, "ai_tasks_per_day": 8000, "research_per_day": 1500, "page_qa_per_day": 20000, "file_analysis_per_day": 1500, "max_file_mb": 500, "features": ["Very high task allowance", "Long-running agents & scheduled research", "API access + priority processing"] }
   },
   "equyvo": {
-    "free": { "plan": "eq_free", "price_inr": 0, "storage_gb": 5, "max_upload_mb": 20, "max_video_sec": 60, "monthly_uploads": 100, "quality": "standard", "ads": "full", "ai_tools": false, "analytics": "basic" },
-    "eq_plus": { "price_inr": 79, "storage_gb": 10, "max_upload_mb": 300, "max_video_sec": 1800, "monthly_uploads": 500, "quality": "auto-good", "ads": "light", "ai_tools": false, "analytics": "basic" },
-    "eq_premium": { "price_inr": 149, "storage_gb": 250, "max_upload_mb": 500, "max_video_sec": 600, "monthly_uploads": 2000, "quality": "high", "ads": "none", "ai_tools": true, "analytics": "advanced" },
-    "eq_creator": { "price_inr": 499, "storage_gb": 500, "max_upload_mb": 1024, "max_video_sec": 1800, "monthly_uploads": 5000, "quality": "4k", "ads": "none", "ai_tools": true, "analytics": "creator", "monetization": true, "superchat": true, "live_moments": true },
-    "eq_creator_pro": { "price_inr": 1499, "storage_gb": 1024, "max_upload_mb": 2048, "max_video_sec": 7200, "monthly_uploads": 20000, "quality": "4k", "ads": "none", "ai_tools": true, "analytics": "advanced-creator", "monetization": true, "api_access": true, "verified_badge": true, "superchat": true, "live_moments": true },
+    "free": { "plan": "eq_free", "price_inr": 0, "storage_gb": 0, "max_upload_mb": 150, "max_video_sec": 0, "monthly_uploads": 0, "quality": "auto-low", "ads": "full", "ai_tools": false, "analytics": "basic" },
+    "eq_plus": { "price_inr": 79, "storage_gb": 10, "max_upload_mb": 300, "max_video_sec": 0, "monthly_uploads": 500, "quality": "auto-good", "ads": "light", "ai_tools": false, "analytics": "basic" },
+    "eq_premium": { "price_inr": 149, "storage_gb": 30, "max_upload_mb": 750, "max_video_sec": 0, "monthly_uploads": 2000, "quality": "auto-best", "ads": "none", "ai_tools": true, "analytics": "advanced" },
+    "eq_creator": { "price_inr": 499, "storage_gb": 150, "max_upload_mb": 1500, "max_video_sec": 0, "monthly_uploads": 5000, "quality": "auto-best", "ads": "none", "ai_tools": true, "analytics": "creator", "monetization": true, "superchat": true, "live_moments": true },
+    "eq_creator_pro": { "price_inr": 1499, "storage_gb": 500, "max_upload_mb": 3072, "max_video_sec": 0, "monthly_uploads": 20000, "quality": "original", "ads": "none", "ai_tools": true, "analytics": "advanced-creator", "monetization": true, "api_access": true, "verified_badge": true, "superchat": true, "live_moments": true },
   },
   "bundle": {
     "acronous_one": { "price_inr": 699, "grants": ["ai_plus_monthly", "nav_ai_plus", "eq_premium"], "api_credits_monthly": 2000, "blurb": "One bill: AI Plus + Navigwiz AI Plus + Equyvo Premium." }
