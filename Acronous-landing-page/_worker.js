@@ -40,6 +40,13 @@ const PAGE_ALIASES = {
   '/checkout': '/checkout.html',
   '/docs': '/docs.html',
   '/api-docs': '/api.html',
+  // Legal / support pages must resolve cleanly for store catalogue reviews.
+  '/privacy': '/privacy.html',
+  '/privacy-policy': '/privacy.html',
+  '/terms': '/terms.html',
+  '/terms-of-service': '/terms.html',
+  '/contact': '/contact.html',
+  '/support': '/contact.html',
 };
 
 // Stale/legacy payment links — redirect to real Razorpay entry points
