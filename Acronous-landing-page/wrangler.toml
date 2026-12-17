@@ -11,3 +11,9 @@ assets = { directory = ".", not_found_handling = "none" }
 kv_namespaces = [
   { binding = "AUTH_USERS", id = "eb112976703e4447af69c13dd5f8824c" }
 ]
+
+# Strongly-consistent admin control flags (bans/restrictions).
+[[d1_databases]]
+binding = "CONTROL_DB"
+database_name = "acronous-control"
+database_id = "881ed3c0-6e4e-4ab8-b271-44222187d43c"

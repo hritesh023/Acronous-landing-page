@@ -126,6 +126,37 @@ async function saveUser(user, env) {
   await env.AUTH_USERS.put(userKey(user.email), JSON.stringify(user));
 }
 
+// Global account suspension written by dashboard.acronous.com controls.
+// Key: ban:<email> -> { at, reason, until? }. Active bans block sign-in,
+// sign-up and existing-token verification across every Acronous app.
+async function getActiveBan(email, env) {
+  if (!email) return null;
+  const normalized = String(email).toLowerCase();
+  const key = `ban:${normalized}`;
+  // D1 strongly-consistent flag first (dashboard controls take effect instantly).
+  if (env?.CONTROL_DB) {
+    try {
+      const row = await env.CONTROL_DB.prepare('SELECT value FROM flags WHERE key = ?').bind(key).first();
+      if (row) {
+        if (!row.value) return null; // explicit unban/tombstone overrides stale KV cache
+        let b = null;
+        try { b = JSON.parse(row.value); } catch { b = { reason: 'suspended' }; }
+        if (b && typeof b.until === 'number' && b.until > 0 && b.until < Date.now()) return null;
+        return b || { reason: 'suspended' };
+      }
+    } catch { /* fall back to KV */ }
+  }
+  if (!env?.AUTH_USERS) return null;
+  try {
+    const raw = await env.AUTH_USERS.get(key);
+    if (!raw) return null;
+    let b = null;
+    try { b = JSON.parse(raw); } catch { b = { reason: 'suspended' }; }
+    if (b && typeof b.until === 'number' && b.until > 0 && b.until < Date.now()) return null;
+    return b || { reason: 'suspended' };
+  } catch { return null; }
+}
+
 function corsResponse(body, status = 200, origin) {
   const headers = { 'Content-Type': 'application/json' };
   // Never reflect arbitrary origins with credentials — allowlist only.
@@ -245,6 +276,7 @@ async function handleAuthRequest(request, url, env) {
       const { email, password, name } = await request.json();
       if (!email || !password) return corsResponse({ error: 'Email and password are required' }, 400, origin);
       if (password.length < 6) return corsResponse({ error: 'Password must be at least 6 characters' }, 400, origin);
+      if (await getActiveBan(email, env)) return corsResponse({ error: 'This account has been suspended by an administrator.' }, 403, origin);
       if (await getUser(email, env)) return corsResponse({ error: 'An account with this email already exists' }, 409, origin);
 
       const salt = crypto.randomUUID();
@@ -264,6 +296,7 @@ async function handleAuthRequest(request, url, env) {
       const { email, password, name, redirect } = await request.json();
       if (!email || !password) return corsResponse({ error: 'Email and password are required' }, 400, origin);
       if (password.length < 6) return corsResponse({ error: 'Password must be at least 6 characters' }, 400, origin);
+      if (await getActiveBan(email, env)) return corsResponse({ error: 'This account has been suspended by an administrator.' }, 403, origin);
       if (await getUser(email, env)) return corsResponse({ error: 'An account with this email already exists' }, 409, origin);
 
       const salt = crypto.randomUUID();
@@ -283,6 +316,7 @@ async function handleAuthRequest(request, url, env) {
     try {
       const { email, password } = await request.json();
       if (!email || !password) return corsResponse({ error: 'Email and password are required' }, 400, origin);
+      if (await getActiveBan(email, env)) return corsResponse({ error: 'This account has been suspended by an administrator.' }, 403, origin);
 
       const user = await getUser(email, env);
       if (!user) return corsResponse({ error: 'Invalid email or password' }, 401, origin);
@@ -301,6 +335,7 @@ async function handleAuthRequest(request, url, env) {
     try {
       const { email, password, redirect } = await request.json();
       if (!email || !password) return corsResponse({ error: 'Email and password are required' }, 400, origin);
+      if (await getActiveBan(email, env)) return corsResponse({ error: 'This account has been suspended by an administrator.' }, 403, origin);
 
       const user = await getUser(email, env);
       if (!user) return corsResponse({ error: 'Invalid email or password' }, 401, origin);
@@ -327,6 +362,7 @@ async function handleAuthRequest(request, url, env) {
     if (!token) return corsResponse({ valid: false }, 200, origin);
     const decoded = await verifyJWT(token, jwtSecret);
     if (!decoded) return corsResponse({ valid: false }, 200, origin);
+    if (await getActiveBan(decoded.email, env)) return corsResponse({ valid: false }, 200, origin);
     return corsResponse({ valid: true, user: { id: decoded.id, email: decoded.email, name: decoded.name } }, 200, origin);
   }
 
@@ -335,6 +371,7 @@ async function handleAuthRequest(request, url, env) {
     if (!token) return corsResponse({ error: 'Not authenticated' }, 401, origin);
     const decoded = await verifyJWT(token, jwtSecret);
     if (!decoded) return corsResponse({ error: 'Not authenticated' }, 401, origin);
+    if (await getActiveBan(decoded.email, env)) return corsResponse({ error: 'This account has been suspended.' }, 401, origin);
     return corsResponse({ user: { id: decoded.id, email: decoded.email, name: decoded.name } }, 200, origin);
   }
 
@@ -352,7 +389,7 @@ async function handleAuthRequest(request, url, env) {
     const token = getTokenFromReq(request);
     if (token) {
       const decoded = await verifyJWT(token, jwtSecret);
-      if (decoded) return redirectResponse(redirectWithToken(url.searchParams.get('redirect') || '/', token));
+      if (decoded && !(await getActiveBan(decoded.email, env))) return redirectResponse(redirectWithToken(url.searchParams.get('redirect') || '/', token));
     }
     return htmlResponse(loginPage(url.searchParams.get('redirect') || ''));
   }
@@ -361,7 +398,7 @@ async function handleAuthRequest(request, url, env) {
     const token = getTokenFromReq(request);
     if (token) {
       const decoded = await verifyJWT(token, jwtSecret);
-      if (decoded) return redirectResponse(redirectWithToken(url.searchParams.get('redirect') || '/', token));
+      if (decoded && !(await getActiveBan(decoded.email, env))) return redirectResponse(redirectWithToken(url.searchParams.get('redirect') || '/', token));
     }
     return htmlResponse(signupPage(url.searchParams.get('redirect') || ''));
   }
@@ -370,7 +407,7 @@ async function handleAuthRequest(request, url, env) {
     const token = getTokenFromReq(request);
     if (!token) return redirectResponse('/login?redirect=' + encodeURIComponent(url.pathname));
     const decoded = await verifyJWT(token, jwtSecret);
-    if (!decoded) return redirectResponse('/login?redirect=' + encodeURIComponent(url.pathname));
+    if (!decoded || (await getActiveBan(decoded.email, env))) return redirectResponse('/login?redirect=' + encodeURIComponent(url.pathname));
     return htmlResponse(dashboardPage(decoded, token));
   }
 
