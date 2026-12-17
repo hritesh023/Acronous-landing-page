@@ -12,7 +12,7 @@
     "acronous_ai": {
       "positioning": "Pay for intelligence and compute (capability-based). Ultra is a very large allowance, never unlimited.",
       "plans": [
-        { "id": "ai_free", "label": "Free", "price_inr": 0, "tagline": "Try Acronous", "features": ["Everyday chat allowance", "Basic web search", "Basic memory", "Community support"] },
+        { "id": "ai_free", "label": "Free", "price_inr": 0, "tagline": "Free forever", "features": ["Unlimited chats", "10 images per day", "Basic web search", "Basic memory", "Community support"] },
         { "id": "ai_starter_monthly", "label": "Starter", "price_inr": 149, "tagline": "Everyday AI", "features": ["High everyday chat allowance", "File analysis", "Image generation", "Voice", "Basic memory", "Basic web search", "Projects/workspaces"] },
         { "id": "ai_plus_monthly", "label": "Plus", "price_inr": 449, "tagline": "Serious users", "popular": true, "features": ["Advanced reasoning", "Larger context", "More files", "More image generation", "Deep research", "Advanced memory", "Voice", "Multimodal", "AI projects", "Higher limits"] },
         { "id": "ai_pro_monthly", "label": "Pro", "price_inr": 999, "tagline": "Power users", "features": ["Much higher limits", "Premium models", "Advanced agents", "Deep research", "Large documents", "Advanced image generation", "Automation", "Priority compute", "API credits included"] },
